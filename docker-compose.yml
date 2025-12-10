@@ -1,0 +1,91 @@
+version: '3.8'
+
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.1
+    hostname: zookeeper
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  kafka1:
+    image: confluentinc/cp-kafka:7.4.1
+    hostname: kafka1
+    container_name: kafka1
+    depends_on:
+      - zookeeper
+    ports:
+      - "9093:9093"   # SSL listener
+    volumes:
+      - ./brokers/broker1/server.properties:/etc/kafka/server.properties:ro
+      - ./certs/broker1:/certs:ro
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: SSL://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: SSL://localhost:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: SSL:SSL
+      KAFKA_INTER_BROKER_LISTENER_NAME: SSL
+      KAFKA_SSL_KEYSTORE_LOCATION: /certs/broker1.server.keystore.jks
+      KAFKA_SSL_KEYSTORE_PASSWORD: broker1keystorepass
+      KAFKA_SSL_KEY_PASSWORD: broker1keypass
+      KAFKA_SSL_TRUSTSTORE_LOCATION: /certs/broker1.server.truststore.jks
+      KAFKA_SSL_TRUSTSTORE_PASSWORD: broker1truststorepass
+      KAFKA_SSL_CLIENT_AUTH: required
+      KAFKA_OPTS: -Djava.security.auth.login.config=/etc/kafka/jaas.conf
+    command: ["bash", "-c", "cat /etc/kafka/server.properties > /tmp/unused && /etc/confluent/docker/run"]
+
+  kafka2:
+    image: confluentinc/cp-kafka:7.4.1
+    hostname: kafka2
+    container_name: kafka2
+    depends_on:
+      - zookeeper
+    ports:
+      - "9094:9094"
+    volumes:
+      - ./brokers/broker2/server.properties:/etc/kafka/server.properties:ro
+      - ./certs/broker2:/certs:ro
+    environment:
+      KAFKA_BROKER_ID: 2
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: SSL://0.0.0.0:9094
+      KAFKA_ADVERTISED_LISTENERS: SSL://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: SSL:SSL
+      KAFKA_INTER_BROKER_LISTENER_NAME: SSL
+      KAFKA_SSL_KEYSTORE_LOCATION: /certs/broker2.server.keystore.jks
+      KAFKA_SSL_KEYSTORE_PASSWORD: broker2keystorepass
+      KAFKA_SSL_KEY_PASSWORD: broker2keypass
+      KAFKA_SSL_TRUSTSTORE_LOCATION: /certs/broker2.server.truststore.jks
+      KAFKA_SSL_TRUSTSTORE_PASSWORD: broker2truststorepass
+      KAFKA_SSL_CLIENT_AUTH: required
+    command: ["bash", "-c", "cat /etc/kafka/server.properties > /tmp/unused && /etc/confluent/docker/run"]
+
+  kafka3:
+    image: confluentinc/cp-kafka:7.4.1
+    hostname: kafka3
+    container_name: kafka3
+    depends_on:
+      - zookeeper
+    ports:
+      - "9095:9095"
+    volumes:
+      - ./brokers/broker3/server.properties:/etc/kafka/server.properties:ro
+      - ./certs/broker3:/certs:ro
+    environment:
+      KAFKA_BROKER_ID: 3
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: SSL://0.0.0.0:9095
+      KAFKA_ADVERTISED_LISTENERS: SSL://localhost:9095
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: SSL:SSL
+      KAFKA_INTER_BROKER_LISTENER_NAME: SSL
+      KAFKA_SSL_KEYSTORE_LOCATION: /certs/broker3.server.keystore.jks
+      KAFKA_SSL_KEYSTORE_PASSWORD: broker3keystorepass
+      KAFKA_SSL_KEY_PASSWORD: broker3keypass
+      KAFKA_SSL_TRUSTSTORE_LOCATION: /certs/broker3.server.truststore.jks
+      KAFKA_SSL_TRUSTSTORE_PASSWORD: broker3truststorepass
+      KAFKA_SSL_CLIENT_AUTH: required
+    command: ["bash", "-c", "cat /etc/kafka/server.properties > /tmp/unused && /etc/confluent/docker/run"]
